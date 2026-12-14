@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حنين — صندوق ذكريات</title>
+<meta name="description" content="حنين: صندوق ذكريات فيه صور زمان، راديو قديم، أصوات البلد، وشريط كاست. يشتغل من غير نت.">
+<meta name="theme-color" content="#2b1b10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حنين">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 8.5h17M5 8.5v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-10M8 8.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2.5"/><path d="M10 12.5h4"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="6" width="15" height="12" rx="2"/><path d="M6.5 18V4.5a1.5 1.5 0 0 1 1.5-1.5h10.5A1.5 1.5 0 0 1 20 4.5V16"/><path d="M5.5 15l3.2-3.4 2.6 2.6 2-2 2.2 2.4"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="12" rx="2.2"/><path d="M17 8 8 3.2"/><circle cx="8.5" cy="14" r="3.2"/><path d="M15 12h4M15 16h4"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4.5v15M16 7.5v9M20 10v4"/></symbol>
+  <symbol id="i-tape" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.4"/><circle cx="8.2" cy="12" r="2.2"/><circle cx="15.8" cy="12" r="2.2"/><path d="M8.2 14.2h7.6M5.6 18.5l1.4-2.6M18.4 18.5 17 15.9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.5 5.3 5.8.8-4.2 4 1 5.8-5.1-2.8-5.1 2.8 1-5.8-4.2-4 5.8-.8z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.9v.2"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4-3.2v11.4l-4-3.2h-3z"/><path d="M15.5 9c1 .9 1.6 1.9 1.6 3s-.6 2.1-1.6 3"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4-3.2v11.4l-4-3.2h-3z"/><path d="M15.5 10l4 4M19.5 10l-4 4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 18 12 8 18.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 5.5 15 12 6 18.5z"/><path d="M18 5.5v13"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 5.5 9 12l9 6.5z"/><path d="M6 5.5v13"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.6-5.7L20 8.6"/><path d="M20 4.5v4.2h-4.2"/><path d="M20 12a8 8 0 0 1-13.6 5.7L4 15.4"/><path d="M4 19.5v-4.2h4.2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M8 11.5l4 4 4-4M5 19.5h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 4v10M8.5 7.5 12 4l3.5 3.5"/><path d="M5.5 13.5v4a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.2s6.2 6.4 6.2 10.2a6.2 6.2 0 0 1-12.4 0C5.8 9.6 12 3.2 12 3.2z"/></symbol>
+  <symbol id="i-bird" viewBox="0 0 24 24"><path d="M4.5 15.5c3.2 0 5.2-2.2 5.7-5.2C10.7 6.9 12.8 4.8 15.6 4.8c1.9 0 3.1 1 3.9 2.2-.9 0-1.6.3-2.1.8.8.2 1.4.7 1.8 1.4-1.5.3-2.4 1.1-3 2.2-.8 1.6-2.5 2.9-4.8 2.9H7.4"/><path d="M8.2 15.2 6.6 19.2"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4.6 19.4C3.4 11.6 8.4 5.2 19.4 4.2c1 10.4-5.4 15.4-13.2 14.4z"/><path d="M4.8 19.2c3.2-4.2 6.4-6.6 10.6-8.6"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><rect x="6" y="3.6" width="12" height="12.4" rx="2.6"/><path d="M6 9.8h12M9 16l-2 4.2M15 16l2 4.2M9.5 13.2h.01M14.5 13.2h.01"/></symbol>
+  <symbol id="i-basket" viewBox="0 0 24 24"><path d="M4 9.2h16l-1.6 8.8a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6L4 9.2z"/><path d="M8.6 9.2 11 4.4M15.4 9.2 13 4.4"/></symbol>
+  <symbol id="i-kettle" viewBox="0 0 24 24"><path d="M7.4 9.6h7.2a3.4 3.4 0 0 1 3.4 3.4v4.4a2 2 0 0 1-2 2H9.4a2 2 0 0 1-2-2v-4.4a3.4 3.4 0 0 1 3.4-3.4z"/><path d="M18 11.6l2.6-1.6M10.4 9.6V7.4a2 2 0 0 1 2-2h1.4M7 11 4.4 12.6"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="2.6" width="12" height="18.8" rx="2.4"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/><path d="M10.5 18.2h3"/></symbol>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="brand-mark" aria-hidden="true"><use href="#i-tape"/></svg>
+      <div class="brand-txt">
+        <h1>حنين</h1>
+        <p class="tag">صندوق ذكريات</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-mute" aria-label="كتم الصوت" aria-pressed="false">
+        <svg><use href="#i-sound" id="mute-use"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-about" aria-label="عن التطبيق">
+        <svg><use href="#i-info"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ======================= HOME ======================= -->
+    <section class="view" data-view="home">
+      <div class="hero">
+        <img src="assets/img/hanin-08-roof.jpg" alt="سطح بيت في الريف وقت المغرب" loading="eager">
+        <div class="hero-overlay">
+          <p class="hero-kicker">١٩٨٠ · ١٩٩٠ · ٢٠٠٠</p>
+          <h2>كل حاجة كانت أبطأ… وأحلى</h2>
+          <p>افتحي الصندوق: صور، راديو، أصوات البلد، وشريط كاست لسه بيتلف.</p>
+        </div>
+      </div>
+
+      <div class="install-card" id="install-card">
+        <button class="card-x" id="install-dismiss" aria-label="إخفاء">
+          <svg><use href="#i-close"/></svg>
+        </button>
+        <div class="install-ico"><svg><use href="#i-install"/></svg></div>
+        <div class="install-txt">
+          <strong>ثبّتي «حنين» على الموبايل</strong>
+          <span id="install-hint">دوسي على الزر، وهتلاقي التطبيق على الشاشة الرئيسية.</span>
+        </div>
+        <button class="btn-gold" id="btn-install">ثبّتي التطبيق</button>
+      </div>
+
+      <div class="tiles" id="tiles"></div>
+
+      <p class="foot-note">كل حاجة هنا بتشتغل من غير نت، ومفيش أي حاجة بتطلع من موبايلك.</p>
+    </section>
+
+    <!-- ======================= PHOTOS ======================= -->
+    <section class="view" data-view="photos" hidden>
+      <div class="sec-head">
+        <h2>صندوق الصور</h2>
+        <p>دوسي على أي صورة، وافتحي اللي وراها.</p>
+      </div>
+      <div class="photo-grid" id="photo-grid"></div>
+    </section>
+
+    <!-- ======================= RADIO ======================= -->
+    <section class="view" data-view="radio" hidden>
+      <div class="sec-head">
+        <h2>الراديو</h2>
+        <p>حرّكي المؤشر… بين المحطات في وشوشة.</p>
+      </div>
+
+      <div class="radio-panel">
+        <div class="radio-face">
+          <svg class="dial" viewBox="0 0 320 200" aria-hidden="true">
+            <defs>
+              <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e6c97c"/><stop offset=".5" stop-color="#b8860b"/><stop offset="1" stop-color="#7d5808"/>
+              </linearGradient>
+            </defs>
+            <path class="dial-bg" d="M20 168 A140 140 0 0 1 300 168"/>
+            <g id="dial-ticks"></g>
+            <g id="dial-needle" class="needle">
+              <line x1="160" y1="168" x2="160" y2="42"/>
+            </g>
+            <circle cx="160" cy="168" r="13" fill="url(#brass)" stroke="#6b4a06" stroke-width="1.5"/>
+            <circle cx="160" cy="168" r="4" fill="#3a2508"/>
+          </svg>
+          <input type="range" id="dial-input" min="88" max="108" step="0.05" value="99.5"
+                 aria-label="تردد الراديو" class="dial-input">
+          <div class="radio-readout">
+            <span class="freq num" id="freq">٩٩.٥</span><span class="unit">FM</span>
+          </div>
+        </div>
+        <div class="radio-info" id="radio-info">
+          <div class="radio-static" id="radio-static">
+            <p class="st-title">وشوشة…</p>
+            <p class="st-desc">لسه ما بين المحطات. حرّكي المؤشر شوية.</p>
+          </div>
+          <div class="radio-station" id="radio-station" hidden>
+            <p class="st-kicker" id="st-kicker">محطة</p>
+            <p class="st-title" id="st-title">—</p>
+            <p class="st-desc" id="st-desc">—</p>
+            <button class="btn-gold small" id="btn-segment" hidden>شغّلي «صباح الخير»</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="station-chips" id="station-chips"></div>
+      <div class="station-list" id="station-list"></div>
+
+      <div class="segment" id="segment" hidden>
+        <div class="segment-head">
+          <span class="on-air"><i></i> على الهوا</span>
+          <button class="icon-btn" id="seg-close" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
+        </div>
+        <p class="segment-title">صباح الخير</p>
+        <p class="segment-sub">إذاعة الصباح · برنامج الصبح</p>
+        <div class="segment-lines" id="segment-lines"></div>
+        <div class="segment-foot">
+          <button class="btn-line" id="seg-next">الجملة اللي بعدها</button>
+          <button class="btn-line" id="seg-voice" hidden><svg><use href="#i-sound"/></svg> اسمّعي الصوت</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SOUNDS ======================= -->
+    <section class="view" data-view="sounds" hidden>
+      <div class="sec-head">
+        <h2>أصوات</h2>
+        <p>دوسي على أي صوت… واقفلي عينيكي.</p>
+      </div>
+      <div class="sound-grid" id="sound-grid"></div>
+      <p class="foot-note">كل صوت هنا متصنّع مخصوص لـ«حنين» — مفيش تسجيلات ولا أغاني من النت.</p>
+    </section>
+
+    <!-- ======================= TAPE ======================= -->
+    <section class="view" data-view="tape" hidden>
+      <div class="sec-head">
+        <h2>شريط الكاست</h2>
+        <p>اقلبيه، واسمّعي الوش التاني.</p>
+      </div>
+
+      <div class="cassette-wrap">
+        <div class="cassette" id="cassette">
+          <div class="cassette-face face-a">
+            <div class="cass-label">
+              <span class="cass-side">الوش أ</span>
+              <span class="cass-name">حنين</span>
+              <span class="cass-note">تسجيل من البيت</span>
+            </div>
+            <div class="cass-window">
+              <div class="reel" id="reel-a1"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#170f07"/><circle cx="20" cy="20" r="15" fill="none" stroke="#3d2a17" stroke-width="6"/><circle cx="20" cy="20" r="7.6" fill="#c9a227"/><circle cx="20" cy="20" r="2.8" fill="#170f07"/><g stroke="#8a6212" stroke-width="1.7"><path d="M20 12.2v3.2M20 24.6v3.2M12.2 20h3.2M24.6 20h3.2"/></g></svg></div>
+              <div class="cass-tape"></div>
+              <div class="reel" id="reel-a2"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#170f07"/><circle cx="20" cy="20" r="15" fill="none" stroke="#3d2a17" stroke-width="6"/><circle cx="20" cy="20" r="7.6" fill="#c9a227"/><circle cx="20" cy="20" r="2.8" fill="#170f07"/><g stroke="#8a6212" stroke-width="1.7"><path d="M20 12.2v3.2M20 24.6v3.2M12.2 20h3.2M24.6 20h3.2"/></g></svg></div>
+            </div>
+            <div class="cass-holes"><i></i><i></i></div>
+          </div>
+          <div class="cassette-face face-b">
+            <div class="cass-label">
+              <span class="cass-side">الوش ب</span>
+              <span class="cass-name">حنين</span>
+              <span class="cass-note">الليل وآخره</span>
+            </div>
+            <div class="cass-window">
+              <div class="reel" id="reel-b1"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#170f07"/><circle cx="20" cy="20" r="15" fill="none" stroke="#3d2a17" stroke-width="6"/><circle cx="20" cy="20" r="7.6" fill="#c9a227"/><circle cx="20" cy="20" r="2.8" fill="#170f07"/><g stroke="#8a6212" stroke-width="1.7"><path d="M20 12.2v3.2M20 24.6v3.2M12.2 20h3.2M24.6 20h3.2"/></g></svg></div>
+              <div class="cass-tape"></div>
+              <div class="reel" id="reel-b2"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#170f07"/><circle cx="20" cy="20" r="15" fill="none" stroke="#3d2a17" stroke-width="6"/><circle cx="20" cy="20" r="7.6" fill="#c9a227"/><circle cx="20" cy="20" r="2.8" fill="#170f07"/><g stroke="#8a6212" stroke-width="1.7"><path d="M20 12.2v3.2M20 24.6v3.2M12.2 20h3.2M24.6 20h3.2"/></g></svg></div>
+            </div>
+            <div class="cass-holes"><i></i><i></i></div>
+          </div>
+        </div>
+        <button class="btn-flip" id="btn-flip"><svg><use href="#i-flip"/></svg> اقلبي الشريط</button>
+      </div>
+
+      <div class="player">
+        <div class="now" id="now-playing">الوش أ — اختاري تراك</div>
+        <div class="seek"><div class="seek-bar" id="seek-bar"><div class="seek-fill" id="seek-fill"></div></div>
+          <div class="seek-times"><span class="num" id="t-now">٠:٠٠</span><span class="num" id="t-all">٠:٠٠</span></div>
+        </div>
+        <div class="player-btns">
+          <button class="round" id="btn-prev" aria-label="اللي قبله"><svg><use href="#i-prev"/></svg></button>
+          <button class="round big" id="btn-play" aria-label="تشغيل"><svg><use href="#i-play" id="play-use"/></svg></button>
+          <button class="round" id="btn-next" aria-label="اللي بعده"><svg><use href="#i-next"/></svg></button>
+        </div>
+      </div>
+
+      <div class="track-list" id="track-list"></div>
+      <p class="foot-note">الموسيقى معمولة مخصوص للتطبيق: عود وناي وكمان بسيط… من غير أي تسجيل محمي بحقوق.</p>
+    </section>
+
+    <!-- ======================= TIME ======================= -->
+    <section class="view" data-view="time" hidden>
+      <div class="sec-head">
+        <h2>الزمن</h2>
+        <p>كل عشر سنين ليها لونها وريحتها.</p>
+      </div>
+      <div class="era-tabs" id="era-tabs"></div>
+      <div class="era-panel" id="era-panel"></div>
+    </section>
+
+    <!-- ======================= MEMORY ======================= -->
+    <section class="view" data-view="memory" hidden>
+      <div class="sec-head">
+        <h2>ذكرى اليوم</h2>
+        <p>بطاقة صغيرة، بتتغير كل يوم.</p>
+      </div>
+      <div class="polaroid" id="polaroid">
+        <div class="polaroid-inner">
+          <img id="mem-img" src="assets/img/hanin-14-album.jpg" alt="">
+          <p class="mem-line" id="mem-line">—</p>
+          <div class="mem-foot">
+            <span class="mem-brand">حنين</span>
+            <span class="mem-date" id="mem-date">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="mem-actions">
+        <button class="btn-gold" id="btn-save"><svg><use href="#i-download"/></svg> احفظيها صورة</button>
+        <button class="btn-line" id="btn-share"><svg><use href="#i-share"/></svg> مشاركة</button>
+      </div>
+      <p class="foot-note">البطاقة بتتحفظ في صور الموبايل، وتقدري تبعتيها لأي حد.</p>
+    </section>
+
+  </main>
+
+  <nav class="tabs" id="tabs" aria-label="أقسام التطبيق">
+    <button class="tab is-on" data-go="home"><svg><use href="#i-box"/></svg><span>الصندوق</span></button>
+    <button class="tab" data-go="photos"><svg><use href="#i-photo"/></svg><span>صور</span></button>
+    <button class="tab" data-go="radio"><svg><use href="#i-radio"/></svg><span>راديو</span></button>
+    <button class="tab" data-go="sounds"><svg><use href="#i-wave"/></svg><span>أصوات</span></button>
+    <button class="tab" data-go="tape"><svg><use href="#i-tape"/></svg><span>كاست</span></button>
+    <button class="tab" data-go="time"><svg><use href="#i-clock"/></svg><span>الزمن</span></button>
+    <button class="tab" data-go="memory"><svg><use href="#i-star"/></svg><span>ذكرى</span></button>
+  </nav>
+</div>
+
+<!-- lightbox -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-x" id="lb-close" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
+  <div class="lb-frame">
+    <img id="lb-img" src="" alt="">
+    <div class="lb-cap">
+      <p class="lb-title" id="lb-title"></p>
+      <p class="lb-text" id="lb-text"></p>
+      <p class="lb-era" id="lb-era"></p>
+    </div>
+  </div>
+  <div class="lb-nav">
+    <button class="round" id="lb-prev" aria-label="الصورة اللي قبلها"><svg><use href="#i-prev"/></svg></button>
+    <span id="lb-count">١ / ١٤</span>
+    <button class="round" id="lb-next" aria-label="الصورة اللي بعدها"><svg><use href="#i-next"/></svg></button>
+  </div>
+</div>
+
+<!-- about -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h3>عن «حنين»</h3>
+      <button class="icon-btn" id="sheet-close" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <p><b>حنين</b> صندوق صغير فيه حاجات من زمان: صور بأسلوب صور الثمانينات والتسعينات، راديو بمؤشر ووشوشة، أصوات البلد، وشريط كاست بيتقلب.</p>
+      <h4>الصور</h4>
+      <p>الصور متولّدة مخصوص للتطبيق بأسلوب صور زمان. مفيش فيها أشخاص حقيقيين، ولا وشوش، ولا ماركات، ولا حاجة بتاعة حد.</p>
+      <h4>الأصوات والموسيقى</h4>
+      <p>كل صوت وكل لحن هنا متصنّع من الصفر جوه التطبيق (تركيب رقمي): مطر، عصافير، قطر، سوق، كتر، كليك كاسيت، وشوشة راديو، وستة ألحان بعود وناي. مفيش أي أغنية أو تسجيل أو صوت محمي بحقوق، ومفيش حاجة متحمّلة من النت.</p>
+      <h4>الخصوصية</h4>
+      <p>التطبيق بيشتغل من غير نت بعد التثبيت، ومش بيسأل عن اسم ولا رقم، ومفيش أي حاجة بتطلع من موبايلك.</p>
+      <h4>ملاحظة</h4>
+      <p>دي مش ذكريات حقيقية لحد بعينه، ولا أحداث تاريخية. دي إحساس وعيشة وطعم زمان، مكتوبة بالعامية المصرية.</p>
+      <p class="ver">الإصدار ١٫٠</p>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
