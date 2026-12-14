@@ -619,6 +619,7 @@
 
   /* ------------------------------------------------ كتم الصوت */
   const muteBtn = $('#btn-mute');
+  muteBtn.addEventListener('click', () => { if (typeof storyAudio !== 'undefined' && storyAudio) storyAudio.volume = muted ? 0 : 1; });
   muteBtn.addEventListener('click', () => {
     muted = !muted;
     muteBtn.classList.toggle('is-off', muted);
@@ -792,7 +793,8 @@
       else meta = '<span><span class="st-dot"></span>لسه ما اتقريتش</span>';
       return '<button class="story-card" data-story="' + s.id + '">' +
         '<span class="st-cover"><img src="' + s.cover + '" alt="" loading="lazy">' +
-        '<span class="st-kind">' + s.kindName + '</span></span>' +
+        '<span class="st-kind">' + s.kindName + '</span>' +
+        '<span class="st-play" data-story-play="' + s.id + '" role="button" aria-label="شغّلي صوت الحكاية"><svg><use href="#i-play"/></svg></span></span>' +
         '<span class="st-body"><b>' + s.title + '</b><small>' + s.dek + '</small>' +
         '<span class="st-meta"><span>' + s.cast + '</span>' + meta + '</span></span>' +
       '</button>';
@@ -831,7 +833,7 @@
     rdFill.style.width = (p * 100).toFixed(1) + '%';
   }
 
-  function openStory(id) {
+  function openStory(id, autoplay) {
     const s = HANIN.stories.find((x) => x.id === id);
     if (!s || !reader) return;
     rdStory = s;
@@ -847,10 +849,8 @@
     }).join('');
     paintFavBtn($('#rd-fav'), isFav('story', s.id));
     rdFill.style.width = '0%';
-    stopVoice();
-    const vbtn = $('#rd-voice');
-    vbtn.hidden = true;
-    probeVoice(s.voice, (ok) => { if (rdStory === s) vbtn.hidden = !ok; });
+    rdStop();
+    rdReset();
     reader.hidden = false;
     document.body.style.overflow = 'hidden';
     rdScroll.scrollTop = 0;
@@ -874,6 +874,7 @@
       resume.hidden = true;
       setTimeout(updateFill, 60);
     }
+    if (autoplay) setTimeout(rdToggle, 180);
   }
 
   function closeStory() {
@@ -885,23 +886,105 @@
     });
     prog[rdStory.id] = { line: idx, at: Date.now() };
     LS.set('hanin.progress', prog);
-    stopVoice();
+    rdStop();
     reader.hidden = true;
     document.body.style.overflow = '';
     rdStory = null;
     renderShelf();
   }
 
-  function setVoiceLabel(playing) {
-    const btn = $('#rd-voice');
-    if (!btn) return;
-    btn.innerHTML = playing
-      ? '<svg><use href="#i-pause"/></svg> وقفي الصوت'
-      : '<svg><use href="#i-sound"/></svg> اسمّعي الحكاية';
+  /* ---------------- مشغّل صوت الحكاية ---------------- */
+  const rdPlayBtn = $('#rd-play');
+  const rdSeek = $('#rd-seek');
+  const rdSeekFill = $('#rd-seek-fill');
+  const rdTimeEl = $('#rd-time');
+  const rdDurEl = $('#rd-dur');
+  const rdLoadEl = $('#rd-load');
+  let storyAudio = null, storySrc = '';
+
+  function fmtDur(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    const m = Math.floor(sec / 60);
+    const secs = Math.floor(sec % 60);
+    return ar(m) + ':' + ar(String(secs).padStart(2, '0'));
   }
-  function stopVoice() {
-    if (rdVoice && !rdVoice.paused) { rdVoice.pause(); rdVoice.currentTime = 0; }
-    setVoiceLabel(false);
+  function rdPaint(playing) {
+    if (rdPlayBtn) {
+      rdPlayBtn.innerHTML = playing
+        ? '<svg><use href="#i-pause"/></svg>'
+        : '<svg><use href="#i-play"/></svg>';
+      rdPlayBtn.setAttribute('aria-label', playing ? 'وقف الصوت' : 'تشغيل الصوت');
+    }
+  }
+  function rdReset() {
+    if (rdSeekFill) rdSeekFill.style.width = '0%';
+    if (rdTimeEl) rdTimeEl.textContent = '٠:٠٠';
+    if (rdDurEl) rdDurEl.textContent = '٠:٠٠';
+    if (rdLoadEl) rdLoadEl.hidden = true;
+    rdPaint(false);
+  }
+  function rdStop() {
+    if (storyAudio && !storyAudio.paused) storyAudio.pause();
+    rdPaint(false);
+  }
+  function rdEnsure() {
+    if (storyAudio) return storyAudio;
+    const a = new Audio();
+    a.preload = 'none';
+    a.addEventListener('timeupdate', () => {
+      if (rdTimeEl) rdTimeEl.textContent = fmtDur(a.currentTime);
+      if (rdSeekFill && isFinite(a.duration) && a.duration > 0) {
+        rdSeekFill.style.width = Math.min(100, (a.currentTime / a.duration) * 100) + '%';
+      }
+    });
+    a.addEventListener('loadedmetadata', () => {
+      if (rdDurEl) rdDurEl.textContent = fmtDur(a.duration);
+    });
+    a.addEventListener('waiting', () => { if (rdLoadEl) rdLoadEl.hidden = false; });
+    a.addEventListener('playing', () => {
+      if (rdLoadEl) rdLoadEl.hidden = true;
+      rdPaint(true);
+    });
+    a.addEventListener('pause', () => rdPaint(false));
+    a.addEventListener('ended', () => { rdReset(); });
+    a.addEventListener('error', () => {
+      if (rdLoadEl) rdLoadEl.hidden = true;
+      rdPaint(false);
+      toast('ملف الصوت مش موجود');
+    });
+    storyAudio = a;
+    return a;
+  }
+  function rdToggle() {
+    const s = rdStory;
+    if (!s) return;
+    const a = rdEnsure();
+    if (storySrc !== s.voice) {
+      storySrc = s.voice;
+      a.src = s.voice;
+      rdReset();
+    }
+    if (!a.paused) { a.pause(); return; }
+    stop();
+    stopLive();
+    if (rdLoadEl) rdLoadEl.hidden = false;
+    a.volume = muted ? 0 : 1;
+    const pr = a.play();
+    if (pr && pr.then) {
+      pr.then(() => { if (rdLoadEl) rdLoadEl.hidden = true; rdPaint(true); })
+        .catch(() => { if (rdLoadEl) rdLoadEl.hidden = true; });
+    }
+  }
+  function rdSeekTo(ev) {
+    if (!storyAudio || !rdSeek) return;
+    const r = rdSeek.getBoundingClientRect();
+    if (!r.width) return;
+    let x = ev && typeof ev.offsetX === 'number' ? ev.offsetX : null;
+    if (x === null || x <= 0) x = ev && typeof ev.clientX === 'number' ? ev.clientX - r.left : 0;
+    const frac = Math.min(1, Math.max(0, x / r.width));
+    const fromRight = 1 - frac;
+    const d = storyAudio.duration;
+    if (isFinite(d) && d > 0) storyAudio.currentTime = fromRight * d;
   }
 
   if (reader) {
@@ -914,24 +997,13 @@
       const r = $('#rd-resume');
       if (r && !r.hidden && Date.now() > resumeLock) r.hidden = true;
     }, { passive: true });
-    $('#rd-voice').addEventListener('click', () => {
-      if (!rdStory) return;
-      if (!rdVoice) {
-        rdVoice = new Audio();
-        rdVoice.preload = 'auto';
-        rdVoice.onended = () => setVoiceLabel(false);
-      }
-      if (rdVoiceSrc !== rdStory.voice) { rdVoiceSrc = rdStory.voice; rdVoice.src = rdStory.voice; }
-      if (rdVoice.paused) {
-        stop();
-        rdVoice.volume = muted ? 0 : 1;
-        rdVoice.play().catch(() => { toast('ملف الصوت لسه مش موجود'); });
-        setVoiceLabel(true);
-      } else {
-        rdVoice.pause();
-        setVoiceLabel(false);
-      }
-    });
+    if (rdPlayBtn) rdPlayBtn.addEventListener('click', rdToggle);
+    if (rdSeek) {
+      rdSeek.addEventListener('click', (e) => rdSeekTo(e));
+      rdSeek.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) rdSeekTo({ clientX: e.touches[0].clientX, offsetX: null });
+      }, { passive: true });
+    }
     $('#rd-save').addEventListener('click', () => {
       const s = rdStory;
       if (!s) return;
@@ -1134,7 +1206,7 @@
   const segNextBtn = $('#seg-next');
   if (segNextBtn) segNextBtn.addEventListener('click', () => { clearTimeout(segTimer); segStep(); });
   const segVoiceBtn = $('#seg-voice');
-  probeVoice(HANIN.sabah.voice, (ok) => { if (ok && segVoiceBtn) segVoiceBtn.hidden = false; });
+  if (segVoiceBtn) segVoiceBtn.hidden = false;
   if (segVoiceBtn) {
     segVoiceBtn.addEventListener('click', () => {
       const v = el(HANIN.sabah.voice);
@@ -1285,6 +1357,13 @@
   /* ---------------- التنقل العام والمحفوظات ---------------- */
   document.addEventListener('click', (e) => {
     if (!e.target || !e.target.closest) return;
+    const playBtn = e.target.closest('[data-story-play]');
+    if (playBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openStory(playBtn.dataset.storyPlay, true);
+      return;
+    }
     const goBtn = e.target.closest('[data-go]');
     if (goBtn) { go(goBtn.dataset.go); return; }
     const del = e.target.closest('[data-fav-del]');
