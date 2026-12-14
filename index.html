@@ -44,6 +44,15 @@
   <symbol id="i-basket" viewBox="0 0 24 24"><path d="M4 9.2h16l-1.6 8.8a2 2 0 0 1-2 1.6H7.6a2 2 0 0 1-2-1.6L4 9.2z"/><path d="M8.6 9.2 11 4.4M15.4 9.2 13 4.4"/></symbol>
   <symbol id="i-kettle" viewBox="0 0 24 24"><path d="M7.4 9.6h7.2a3.4 3.4 0 0 1 3.4 3.4v4.4a2 2 0 0 1-2 2H9.4a2 2 0 0 1-2-2v-4.4a3.4 3.4 0 0 1 3.4-3.4z"/><path d="M18 11.6l2.6-1.6M10.4 9.6V7.4a2 2 0 0 1 2-2h1.4M7 11 4.4 12.6"/></symbol>
   <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="2.6" width="12" height="18.8" rx="2.4"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/><path d="M10.5 18.2h3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.3"/><path d="M15.7 15.7 20 20"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.4c-1.4-.9-7.2-4.5-7.2-9.1A4.1 4.1 0 0 1 12 7.7a4.1 4.1 0 0 1 7.2 2.6c0 4.6-5.8 8.2-7.2 9.1z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.3A8.2 8.2 0 0 1 9.7 4 8.2 8.2 0 1 0 20 14.3z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.4A2.4 2.4 0 0 1 6.4 3H19v15.2H6.8A2.8 2.8 0 0 0 4 21z"/><path d="M4 18.4A2.8 2.8 0 0 1 6.8 15.6H19"/><path d="M8.4 7.4h6.4"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10.2v3.6l10.6 5.2V5z"/><path d="M14.6 8.1a4.2 4.2 0 0 1 0 7.8"/><path d="M7.2 15.4v3.2a1.7 1.7 0 0 0 3.4 0v-1.7"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7.2 4.4h2.4l1.4 3.6-1.8 1.4a10.4 10.4 0 0 0 5 5l1.4-1.8 3.6 1.4v2.4a2.6 2.6 0 0 1-2.9 2.6C10.6 18.2 5.8 13.4 4.6 7.3A2.6 2.6 0 0 1 7.2 4.4z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4.2 19.8l1.3-3.5A7.9 7.9 0 1 1 8.7 19z"/><path d="M9.1 9.5c.4 2.3 2.1 4 4.4 4.4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.8 9.6 17.4 19 8"/></symbol>
 </svg>
 
 <div class="grain" aria-hidden="true"></div>
@@ -59,6 +68,15 @@
       </div>
     </div>
     <div class="top-actions">
+      <button class="icon-btn" id="btn-search" aria-label="بحث">
+        <svg><use href="#i-search"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-fav" aria-label="محفوظاتي">
+        <svg><use href="#i-heart"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-night" aria-label="وضع الليل" aria-pressed="false">
+        <svg><use href="#i-moon" id="night-use"/></svg>
+      </button>
       <button class="icon-btn" id="btn-mute" aria-label="كتم الصوت" aria-pressed="false">
         <svg><use href="#i-sound" id="mute-use"/></svg>
       </button>
@@ -94,6 +112,12 @@
       </div>
 
       <div class="tiles" id="tiles"></div>
+
+      <button class="sponsor" data-go="ad">
+        <span class="sp-ico"><svg><use href="#i-megaphone"/></svg></span>
+        <span class="sp-txt"><b>مساحتك الإعلانية</b><small>مكانك هنا: كارت صغير جوه «حنين»</small></span>
+        <span class="sp-num num">٠١٠٠٨٦١٥٩٨٠</span>
+      </button>
 
       <p class="foot-note">كل حاجة هنا بتشتغل من غير نت، ومفيش أي حاجة بتطلع من موبايلك.</p>
     </section>
@@ -153,18 +177,16 @@
       <div class="station-chips" id="station-chips"></div>
       <div class="station-list" id="station-list"></div>
 
-      <div class="segment" id="segment" hidden>
-        <div class="segment-head">
-          <span class="on-air"><i></i> على الهوا</span>
-          <button class="icon-btn" id="seg-close" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
+      <h3 class="sub-h">بث مباشر من النت</h3>
+      <p class="sub-note">محطات حقيقية بتبثّ بنفسها. محتاجة نت، ولو النت قطع بترجعي لموسيقى «حنين».</p>
+      <div class="live-list" id="live-list"></div>
+
+      <div class="seg-launch">
+        <div class="seg-launch-txt">
+          <b>برنامج «صباح الخير»</b>
+          <span>بقى ليه قسم لوحده: نص الحلقة سطر سطر، وموسيقى البرنامج، والصوت لو موجود.</span>
         </div>
-        <p class="segment-title">صباح الخير</p>
-        <p class="segment-sub">إذاعة الصباح · برنامج الصبح</p>
-        <div class="segment-lines" id="segment-lines"></div>
-        <div class="segment-foot">
-          <button class="btn-line" id="seg-next">الجملة اللي بعدها</button>
-          <button class="btn-line" id="seg-voice" hidden><svg><use href="#i-sound"/></svg> اسمّعي الصوت</button>
-        </div>
+        <button class="btn-gold small" id="btn-segment">افتحي البرنامج</button>
       </div>
     </section>
 
@@ -266,10 +288,135 @@
       <p class="foot-note">البطاقة بتتحفظ في صور الموبايل، وتقدري تبعتيها لأي حد.</p>
     </section>
 
+    <!-- ======================= STORIES ======================= -->
+    <section class="view" data-view="stories" hidden>
+      <div class="sec-head">
+        <h2>حكاوي</h2>
+        <p>قصص من زمان، وحاجات قديمة، وحكايات بتتحكي على السطح بالليل.</p>
+      </div>
+      <div class="chip-row" id="story-chips"></div>
+      <div class="story-grid" id="story-grid"></div>
+      <button class="sponsor" data-go="ad">
+        <span class="sp-ico"><svg><use href="#i-megaphone"/></svg></span>
+        <span class="sp-txt"><b>مساحتك الإعلانية</b><small>جنب الحكاوي، لعلامة بتحب الحكايات</small></span>
+        <span class="sp-num num">٠١٠٠٨٦١٥٩٨٠</span>
+      </button>
+      <p class="foot-note">كل الحكاوي مكتوبة خصيصًا لـ«حنين». مفيش فيها أشخاص حقيقيين، ولا أحداث تاريخية، ولا حاجة بتاعة حد.</p>
+    </section>
+
+    <!-- ======================= SABAH ======================= -->
+    <section class="view" data-view="sabah" hidden>
+      <div class="sec-head">
+        <h2>صباح الخير</h2>
+        <p>برنامج الصبح · إذاعة الصبح · على الموجة ٩٩٫٥</p>
+      </div>
+      <div class="segment" id="segment">
+        <div class="segment-head">
+          <span class="on-air"><i></i> على الهوا</span>
+          <span class="seg-clock num">٧:٠٧ ص</span>
+        </div>
+        <p class="segment-title">صباح الخير</p>
+        <p class="segment-sub">إذاعة الصبح · برنامج الصبح</p>
+        <div class="segment-lines" id="segment-lines"></div>
+        <div class="segment-foot">
+          <button class="btn-line" id="sabah-play"><svg><use href="#i-play"/></svg> شغّلي البرنامج</button>
+          <button class="btn-line" id="seg-next">الجملة اللي بعدها</button>
+          <button class="btn-line" id="seg-voice" hidden><svg><use href="#i-sound"/></svg> اسمّعي الصوت</button>
+        </div>
+      </div>
+      <p class="foot-note">الحلقة بتتقرا على الشاشة سطر سطر، والموسيقى والوشوشة متصنّعين جوه التطبيق. لو التسجيل الصوتي موجود، زر «اسمّعي الصوت» بيظهر لوحده.</p>
+    </section>
+
+    <!-- ======================= AD ======================= -->
+    <section class="view" data-view="ad" hidden>
+      <div class="ad-hero">
+        <span class="ad-badge"><svg><use href="#i-megaphone"/></svg> مساحة إعلانية</span>
+        <h2>مساحتك الإعلانية جوه «حنين»</h2>
+        <p>«حنين» بيتثبّت على الموبايل، وبيشتغل من غير نت، وبيتفتح كل يوم لذكرى جديدة. المساحة هنا صغيرة ومحترمة: مفيش إعلان بيقاطع حد، ومفيش تتبّع، ومفيش بيانات بتتجمع.</p>
+      </div>
+      <h3 class="ad-h">المساحات المتاحة</h3>
+      <div class="ad-list" id="ad-list"></div>
+      <h3 class="ad-h">للحجز والاستفسار</h3>
+      <div class="ad-contact">
+        <a class="btn-gold" id="ad-call" href="tel:01008615980"><svg><use href="#i-phone"/></svg> <span id="ad-num">٠١٠٠٨٦١٥٩٨٠</span></a>
+        <a class="btn-line" id="ad-wa" href="#" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg> واتساب</a>
+      </div>
+      <p class="ad-note">المساحات بتتحط بالإيد وبتتراجع قبل النشر. الرقم اللي فوق هو الرقم الوحيد للتواصل بخصوص الإعلانات في «حنين».</p>
+      <p class="foot-note">لو دوستي على واتساب، التطبيق بيفتح واتساب عندك. غير كده «حنين» مش بيتصل بالنت.</p>
+    </section>
+
+    <!-- ======================= SETTINGS ======================= -->
+    <section class="view" data-view="settings" hidden>
+      <div class="sec-head">
+        <h2>الإعدادات</h2>
+        <p>كل حاجة تتحكم فيها من هنا.</p>
+      </div>
+
+      <div class="set-card">
+        <p class="set-t">حجم الخط</p>
+        <div class="seg-3" id="set-size">
+          <button class="seg-btn" data-size="s">صغير</button>
+          <button class="seg-btn" data-size="m">عادي</button>
+          <button class="seg-btn" data-size="l">كبير</button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <p class="set-t">الصوت</p>
+        <div class="set-row">
+          <span class="set-lbl">صوت التطبيق</span>
+          <button class="switch" id="set-sound" aria-pressed="true"><i></i></button>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl">وضع الليل (ليل تركواز، مش بنّي)</span>
+          <button class="switch" id="set-night" aria-pressed="false"><i></i></button>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl">وضع هادي (ألوان أقل، وحركة أقل)</span>
+          <button class="switch" id="set-calm" aria-pressed="false"><i></i></button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <p class="set-t">من غير نت</p>
+        <p class="set-p">نزّلي كل الصور والأصوات والحكاوي على الموبايل مرة واحدة، وبعدها التطبيق يشتغل من غير نت خالص.</p>
+        <button class="btn-gold" id="set-offline"><svg><use href="#i-download"/></svg> نزّلي كل حاجة</button>
+        <p class="set-state" id="set-offline-state">لسه ما نزّلتيش.</p>
+      </div>
+
+      <div class="set-card">
+        <p class="set-t">حاجاتي</p>
+        <div class="set-row">
+          <span class="set-lbl">الحكاوي المحفوظة والتقدّم</span>
+          <button class="btn-line small" id="set-reset-progress">صفّري</button>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl">المفضلة</span>
+          <button class="btn-line small" id="set-clear-favs">امسحي</button>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl">عن التطبيق</span>
+          <button class="btn-line small" id="set-about">افتحي</button>
+        </div>
+      </div>
+      <p class="foot-note">الإعدادات بتتحفظ على موبايلك بس.</p>
+    </section>
+
+    <!-- ======================= FAV ======================= -->
+    <section class="view" data-view="fav" hidden>
+      <div class="sec-head">
+        <h2>محفوظاتي</h2>
+        <p>الصور والحكاوي اللي عجبتك، في مكان واحد.</p>
+      </div>
+      <div class="fav-list" id="fav-list"></div>
+      <p class="foot-note" id="fav-note">لسه مفيش حاجة محفوظة. دوسي على القلب في أي صورة أو حكاية.</p>
+    </section>
+
   </main>
 
   <nav class="tabs" id="tabs" aria-label="أقسام التطبيق">
     <button class="tab is-on" data-go="home"><svg><use href="#i-box"/></svg><span>الصندوق</span></button>
+    <button class="tab" data-go="stories"><svg><use href="#i-book"/></svg><span>حكاوي</span></button>
     <button class="tab" data-go="photos"><svg><use href="#i-photo"/></svg><span>صور</span></button>
     <button class="tab" data-go="radio"><svg><use href="#i-radio"/></svg><span>راديو</span></button>
     <button class="tab" data-go="sounds"><svg><use href="#i-wave"/></svg><span>أصوات</span></button>
@@ -294,6 +441,48 @@
     <button class="round" id="lb-prev" aria-label="الصورة اللي قبلها"><svg><use href="#i-prev"/></svg></button>
     <span id="lb-count">١ / ١٤</span>
     <button class="round" id="lb-next" aria-label="الصورة اللي بعدها"><svg><use href="#i-next"/></svg></button>
+  </div>
+  <div class="lb-acts">
+    <button class="btn-line small" id="lb-fav"><svg><use href="#i-heart"/></svg> احفظيها في المحفوظات</button>
+    <button class="btn-line small" id="lb-save"><svg><use href="#i-download"/></svg> نزّلي الصورة</button>
+  </div>
+</div>
+
+<!-- reader -->
+<div class="reader" id="reader" hidden>
+  <div class="rd-bar">
+    <button class="icon-btn" id="rd-close" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
+    <span class="rd-kind" id="rd-kind">حكاية</span>
+    <button class="icon-btn" id="rd-fav" aria-label="حفظ في المفضلة"><svg><use href="#i-heart"/></svg></button>
+  </div>
+  <div class="rd-resume" id="rd-resume" hidden></div>
+  <div class="rd-scroll" id="rd-scroll">
+    <div class="rd-cover"><img id="rd-img" src="" alt=""></div>
+    <h2 class="rd-title" id="rd-title"></h2>
+    <p class="rd-dek" id="rd-dek"></p>
+    <div class="rd-track"><div class="rd-track-fill" id="rd-fill"></div></div>
+    <div class="rd-lines" id="rd-lines"></div>
+    <p class="rd-end">آخر الحكاية.</p>
+    <div class="rd-actions">
+      <button class="btn-gold" id="rd-voice" hidden><svg><use href="#i-sound"/></svg> اسمّعي الحكاية</button>
+      <button class="btn-line" id="rd-save"><svg><use href="#i-download"/></svg> احفظيها</button>
+      <button class="btn-line" id="rd-share"><svg><use href="#i-share"/></svg> مشاركة</button>
+    </div>
+  </div>
+</div>
+
+<!-- search -->
+<div class="sheet" id="search-sheet" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h3>دوّري في «حنين»</h3>
+      <button class="icon-btn" id="search-close" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="search-box">
+      <svg><use href="#i-search"/></svg>
+      <input id="search-input" type="search" placeholder="كلمة… مثلاً: كاسيت، ترعة، راديو" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="search-res" id="search-res"></div>
   </div>
 </div>
 
@@ -320,6 +509,7 @@
 </div>
 
 <script src="assets/js/data.js"></script>
+<script src="assets/js/stories.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

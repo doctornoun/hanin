@@ -81,6 +81,7 @@
 
   function go(name) {
     if (!views[name]) return;
+    if (currentView !== name) closeOverlays();
     currentView = name;
     $$('.view').forEach((v) => { v.hidden = v.dataset.view !== name; });
     $$('.tab').forEach((t) => t.classList.toggle('is-on', t.dataset.go === name));
@@ -88,6 +89,10 @@
     if (name === 'sounds') syncSounds();
     if (name === 'radio') syncRadioUI();
     if (name === 'tape') syncTapeUI();
+    if (name === 'stories') renderShelf();
+    if (name === 'fav') renderFav();
+    if (name !== 'sabah') stopProgramme();
+    if (name !== 'radio') { try { stopLive(); } catch (e) { /* لسه بيتبني */ } }
   }
   $$('.tab').forEach((t) => t.addEventListener('click', () => go(t.dataset.go)));
 
@@ -98,7 +103,11 @@
     { go: 'sounds', img: 'assets/img/hanin-11-kettle.jpg', title: 'أصوات', sub: 'البلد، المطر، القطر', badge: '٨' },
     { go: 'tape', img: 'assets/img/hanin-04-cassette.jpg', title: 'شريط الكاست', sub: 'اقلبيه واسمّعي', badge: '٦' },
     { go: 'time', img: 'assets/img/hanin-02-street.jpg', title: 'الزمن', sub: 'ثمانينات · تسعينات · ألفينات', badge: '٣' },
-    { go: 'memory', img: 'assets/img/hanin-13-rooftop.jpg', title: 'ذكرى اليوم', sub: 'بطاقة النهاردة', badge: '★' }
+    { go: 'memory', img: 'assets/img/hanin-13-rooftop.jpg', title: 'ذكرى اليوم', sub: 'بطاقة النهاردة', badge: '★' },
+    { go: 'stories', img: 'assets/img/hanin-01-canal.jpg', title: 'حكاوي', sub: '٨ قصص من زمان', badge: 'حكي' },
+    { go: 'sabah', img: 'assets/img/hanin-07-table.jpg', title: 'صباح الخير', sub: 'برنامج الصبح', badge: 'صبح' },
+    { go: 'fav', img: 'assets/img/hanin-03-balcony.jpg', title: 'محفوظاتي', sub: 'اللي عجبك، محفوظ', badge: '♥' },
+    { go: 'settings', img: 'assets/img/hanin-02-street.jpg', title: 'الإعدادات', sub: 'خط، صوت، وضع هادي', badge: '⚙' }
   ];
   (function buildTiles() {
     const box = $('#tiles');
@@ -167,6 +176,7 @@
     $('#lb-text').textContent = p.text;
     $('#lb-era').textContent = p.era;
     $('#lb-count').textContent = ar(lbIndex + 1) + ' من ' + ar(HANIN.photos.length);
+    paintFavBtn($('#lb-fav'), isFav('photo', p.id));
     lb.hidden = false;
     document.body.style.overflow = 'hidden';
   }
@@ -298,61 +308,13 @@
   setNeedle(parseFloat(dialInput.value));
   applyFreq(parseFloat(dialInput.value));
 
-  /* --- برنامج الصبح */
-  const seg = $('#segment');
-  const segLines = $('#segment-lines');
+  /* --- برنامج الصبح: التشغيل كله في قسم «صباح الخير» تحت --- */
   const segBed = new Audio('assets/audio/track-2.mp3');
   const segStatic = new Audio('assets/audio/static.mp3');
   segBed.loop = true; segStatic.loop = true;
   let segIndex = -1, segTimer = null;
 
-  function segStep() {
-    segIndex++;
-    if (segIndex >= HANIN.segment.length) { segIndex = HANIN.segment.length - 1; return; }
-    const p = document.createElement('p');
-    p.className = 'seg-line is-new';
-    p.textContent = HANIN.segment[segIndex];
-    $$('.seg-line', segLines).forEach((x) => x.classList.remove('is-new'));
-    segLines.appendChild(p);
-    while (segLines.children.length > 3) segLines.removeChild(segLines.firstElementChild);
-    segLines.scrollTop = segLines.scrollHeight;
-    clearTimeout(segTimer);
-    if (segIndex < HANIN.segment.length - 1) segTimer = setTimeout(segStep, 5200);
-  }
-
-  function openSegment() {
-    stop();
-    seg.hidden = false;
-    segLines.innerHTML = '';
-    segIndex = -1;
-    segBed.volume = muted ? 0 : 0.32;
-    segStatic.volume = muted ? 0 : 0.12;
-    segBed.currentTime = 0; segStatic.currentTime = 0;
-    segBed.play().catch(() => {}); segStatic.play().catch(() => {});
-    segStep();
-    seg.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-  function closeSegment() {
-    seg.hidden = true;
-    clearTimeout(segTimer);
-    segBed.pause(); segStatic.pause();
-  }
-  $('#btn-segment').addEventListener('click', openSegment);
-  $('#seg-close').addEventListener('click', closeSegment);
-  $('#seg-next').addEventListener('click', () => { clearTimeout(segTimer); segStep(); });
-
-  /* صوت البرنامج لو الملف موجود */
-  fetch('assets/audio/sabah-voice.mp3', { method: 'HEAD' })
-    .then((r) => { if (r.ok) { $('#seg-voice').hidden = false; } })
-    .catch(() => {});
-  $('#seg-voice').addEventListener('click', () => {
-    const v = el('assets/audio/sabah-voice.mp3');
-    v.loop = false;
-    segBed.pause(); segStatic.pause();
-    v.currentTime = 0; v.volume = muted ? 0 : 1;
-    v.play().catch(() => {});
-    v.onended = () => { if (!seg.hidden) { segBed.play().catch(() => {}); segStatic.play().catch(() => {}); } };
-  });
+  /* (المشغّل نفسه تحت في قسم «صباح الخير») */
 
   /* ------------------------------------------------ الأصوات */
   const sGrid = $('#sound-grid');
@@ -687,8 +649,677 @@
   /* أداة اختبار داخلية */
   window.__hanin = { card: makeCard, go: go };
 
+  /* ================================================================
+     الحكاوي · المحفوظات · البحث · مساحة الإعلان · وضع الليل
+     ================================================================ */
+
+  const LS = {
+    get(k, d) {
+      try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; }
+    },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* التخزين ممتلئ */ } }
+  };
+
+  function closeOverlays() {
+    const lbEl = document.getElementById('lightbox');
+    if (lbEl && !lbEl.hidden) closeLB();
+    const rdEl = document.getElementById('reader');
+    if (rdEl && !rdEl.hidden) closeStory();
+    const ssEl = document.getElementById('search-sheet');
+    if (ssEl && !ssEl.hidden) closeSearch();
+  }
+
+  function toast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    requestAnimationFrame(() => { t.classList.add('on'); });
+    setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 280); }, 2100);
+  }
+
+  /* ---------------- وضع الليل ---------------- */
+  const nightBtn = $('#btn-night');
+  function applyTheme() {
+    const night = LS.get('hanin.night', false) === true;
+    const calm = LS.get('hanin.calm', false) === true;
+    const theme = night ? 'night' : (calm ? 'calm' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+    nightBtn.setAttribute('aria-pressed', night ? 'true' : 'false');
+    nightBtn.setAttribute('aria-label', night ? 'وضع النهار' : 'وضع الليل');
+    const use = $('#night-use');
+    if (use) use.setAttribute('href', night ? '#i-sun' : '#i-moon');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'night' ? '#08222a' : (theme === 'calm' ? '#e9efe9' : '#0b6b68'));
+    const ns = $('#set-night');
+    if (ns) { ns.setAttribute('aria-pressed', night ? 'true' : 'false'); ns.classList.toggle('is-on', night); }
+    const cs = $('#set-calm');
+    if (cs) { cs.setAttribute('aria-pressed', calm ? 'true' : 'false'); cs.classList.toggle('is-on', calm); }
+  }
+  function setNight(on) {
+    LS.set('hanin.night', on);
+    if (on) LS.set('hanin.calm', false);
+    applyTheme();
+  }
+  function setCalm(on) {
+    LS.set('hanin.calm', on);
+    if (on) LS.set('hanin.night', false);
+    applyTheme();
+  }
+  applyTheme();
+  nightBtn.addEventListener('click', () => {
+    setNight(LS.get('hanin.night', false) !== true);
+  });
+
+  /* ---------------- المحفوظات ---------------- */
+  let favs = LS.get('hanin.favs', []);
+  if (!Array.isArray(favs)) favs = [];
+  const favKey = (t, id) => t + ':' + id;
+  const isFav = (t, id) => favs.indexOf(favKey(t, id)) > -1;
+  function paintFavBtn(btn, on) { if (btn) btn.classList.toggle('is-fav', on); }
+
+  const favList = $('#fav-list');
+  function renderFav() {
+    if (!favList) return;
+    const items = [];
+    favs.forEach((k) => {
+      const parts = String(k).split(':');
+      const t = parts[0], id = parts[1];
+      if (t === 'photo') {
+        const p = HANIN.photos.find((x) => x.id === id);
+        if (p) items.push({ k: k, title: p.title, sub: p.era, img: p.src, open: 'photo:' + id });
+      } else if (t === 'story') {
+        const s = HANIN.stories.find((x) => x.id === id);
+        if (s) items.push({ k: k, title: s.title, sub: s.kindName, img: s.cover, open: 'story:' + id });
+      }
+    });
+    const note = $('#fav-note');
+    if (note) note.hidden = items.length > 0;
+    favList.innerHTML = items.map((it) => (
+      '<div class="fav-item">' +
+        '<img src="' + it.img + '" alt="">' +
+        '<button class="fav-t" data-fav-open="' + it.open + '">' +
+          '<b>' + it.title + '</b><small>' + it.sub + '</small>' +
+        '</button>' +
+        '<button class="fav-x" data-fav-del="' + it.k + '" aria-label="شيل من المحفوظات"><svg><use href="#i-heart"/></svg></button>' +
+      '</div>'
+    )).join('');
+  }
+
+  function toggleFav(t, id, btn) {
+    const k = favKey(t, id);
+    const i = favs.indexOf(k);
+    if (i > -1) favs.splice(i, 1); else favs.push(k);
+    LS.set('hanin.favs', favs);
+    paintFavBtn(btn, isFav(t, id));
+    renderFav();
+    renderShelf();
+    toast(i > -1 ? 'اتشالت من المحفوظات' : 'اتحفظت في المحفوظات');
+  }
+
+  /* ---------------- الحكاوي ---------------- */
+  const shelfGrid = $('#story-grid');
+  const shelfChips = $('#story-chips');
+  let storyFilter = 'all';
+  const prog = LS.get('hanin.progress', {}) || {};
+
+  function storyPct(id) {
+    const p = prog[id];
+    const s = HANIN.stories.find((x) => x.id === id);
+    if (!p || !s) return 0;
+    return Math.max(0, Math.min(1, (p.line + 1) / s.lines.length));
+  }
+
+  if (shelfChips) {
+    shelfChips.innerHTML = HANIN.storyKinds.map((k) => (
+      '<button class="chip' + (k.id === 'all' ? ' is-on' : '') + '" data-kind="' + k.id + '">' + k.name + '</button>'
+    )).join('');
+    $$('.chip', shelfChips).forEach((c) => c.addEventListener('click', () => {
+      storyFilter = c.dataset.kind;
+      $$('.chip', shelfChips).forEach((x) => x.classList.toggle('is-on', x === c));
+      renderShelf();
+    }));
+  }
+
+  function renderShelf() {
+    if (!shelfGrid) return;
+    const list = HANIN.stories.filter((s) => storyFilter === 'all' || s.kind === storyFilter);
+    shelfGrid.innerHTML = list.map((s) => {
+      const pct = storyPct(s.id);
+      let meta;
+      if (isFav('story', s.id)) meta = '<span class="st-fav"><svg><use href="#i-heart"/></svg></span>';
+      else if (pct > 0) meta = '<span><span class="st-dot part"></span>' + ar(Math.round(pct * 100)) + '٪</span>';
+      else meta = '<span><span class="st-dot"></span>لسه ما اتقريتش</span>';
+      return '<button class="story-card" data-story="' + s.id + '">' +
+        '<span class="st-cover"><img src="' + s.cover + '" alt="" loading="lazy">' +
+        '<span class="st-kind">' + s.kindName + '</span></span>' +
+        '<span class="st-body"><b>' + s.title + '</b><small>' + s.dek + '</small>' +
+        '<span class="st-meta"><span>' + s.cast + '</span>' + meta + '</span></span>' +
+      '</button>';
+    }).join('');
+    $$('[data-story]', shelfGrid).forEach((b) => b.addEventListener('click', () => openStory(b.dataset.story)));
+  }
+
+  /* --- ملفات الصوت: بنسأل لو الملف موجود، ولو موجود بيظهر الزر --- */
+  const voiceReady = {};
+  function probeVoice(src, cb) {
+    if (Object.prototype.hasOwnProperty.call(voiceReady, src)) { cb(voiceReady[src]); return; }
+    fetch(src, { method: 'HEAD' })
+      .then((r) => { voiceReady[src] = !!r.ok; cb(voiceReady[src]); })
+      .catch(() => { voiceReady[src] = false; cb(false); });
+  }
+
+  /* ---------------- قارئ الحكاية ---------------- */
+  const reader = $('#reader');
+  const rdScroll = $('#rd-scroll');
+  const rdLines = $('#rd-lines');
+  const rdFill = $('#rd-fill');
+  let rdStory = null;
+  let rdVoice = null, rdVoiceSrc = '';
+  let resumeLock = 0;
+
+  function storyText(s) {
+    return s.title + '\n' + s.dek + '\n\n' +
+      s.lines.map((l) => (l.who === 'راوي' ? '' : l.who + ': ') + l.t).join('\n\n') +
+      '\n\n— من تطبيق «حنين»';
+  }
+
+  function updateFill() {
+    if (!rdScroll || !rdFill || reader.hidden) return;
+    const max = rdScroll.scrollHeight - rdScroll.clientHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, rdScroll.scrollTop / max)) : 0;
+    rdFill.style.width = (p * 100).toFixed(1) + '%';
+  }
+
+  function openStory(id) {
+    const s = HANIN.stories.find((x) => x.id === id);
+    if (!s || !reader) return;
+    rdStory = s;
+    $('#rd-kind').textContent = s.kindName;
+    $('#rd-img').src = s.cover;
+    $('#rd-img').alt = s.title;
+    $('#rd-title').textContent = s.title;
+    $('#rd-dek').textContent = s.dek;
+    rdLines.innerHTML = s.lines.map((l, i) => {
+      const cls = l.who === 'جدو' ? 'say geda' : (l.who === 'تيتا' ? 'say teta' : (l.who === 'راوي' ? '' : 'say'));
+      const who = l.who === 'راوي' ? '' : '<span class="rd-who">' + l.who + '</span>';
+      return '<p class="rd-line ' + cls + '" data-i="' + i + '">' + who + l.t + '</p>';
+    }).join('');
+    paintFavBtn($('#rd-fav'), isFav('story', s.id));
+    rdFill.style.width = '0%';
+    stopVoice();
+    const vbtn = $('#rd-voice');
+    vbtn.hidden = true;
+    probeVoice(s.voice, (ok) => { if (rdStory === s) vbtn.hidden = !ok; });
+    reader.hidden = false;
+    document.body.style.overflow = 'hidden';
+    rdScroll.scrollTop = 0;
+    const resume = $('#rd-resume');
+    const p = prog[s.id];
+    if (p && p.line > 0 && p.line < s.lines.length) {
+      requestAnimationFrame(() => {
+        const line = rdLines.querySelector('[data-i="' + p.line + '"]');
+        if (line) {
+          const delta = line.getBoundingClientRect().top - rdScroll.getBoundingClientRect().top;
+          rdScroll.scrollTop = rdScroll.scrollTop + delta - 14;
+        }
+        updateFill();
+      });
+      resume.textContent = 'رجّعناك مكان ما وقفتِ · السطر ' + ar(p.line + 1);
+      resume.hidden = false;
+      resumeLock = Date.now() + 1200;
+      clearTimeout(openStory._t);
+      openStory._t = setTimeout(() => { resume.hidden = true; }, 3800);
+    } else {
+      resume.hidden = true;
+      setTimeout(updateFill, 60);
+    }
+  }
+
+  function closeStory() {
+    if (!rdStory) return;
+    const boxTop = rdScroll.getBoundingClientRect().top;
+    let idx = 0;
+    $$('.rd-line', rdLines).forEach((el) => {
+      if (el.getBoundingClientRect().top - boxTop <= 140) idx = +el.dataset.i;
+    });
+    prog[rdStory.id] = { line: idx, at: Date.now() };
+    LS.set('hanin.progress', prog);
+    stopVoice();
+    reader.hidden = true;
+    document.body.style.overflow = '';
+    rdStory = null;
+    renderShelf();
+  }
+
+  function setVoiceLabel(playing) {
+    const btn = $('#rd-voice');
+    if (!btn) return;
+    btn.innerHTML = playing
+      ? '<svg><use href="#i-pause"/></svg> وقفي الصوت'
+      : '<svg><use href="#i-sound"/></svg> اسمّعي الحكاية';
+  }
+  function stopVoice() {
+    if (rdVoice && !rdVoice.paused) { rdVoice.pause(); rdVoice.currentTime = 0; }
+    setVoiceLabel(false);
+  }
+
+  if (reader) {
+    $('#rd-close').addEventListener('click', closeStory);
+    $('#rd-fav').addEventListener('click', () => {
+      if (rdStory) toggleFav('story', rdStory.id, $('#rd-fav'));
+    });
+    rdScroll.addEventListener('scroll', () => {
+      updateFill();
+      const r = $('#rd-resume');
+      if (r && !r.hidden && Date.now() > resumeLock) r.hidden = true;
+    }, { passive: true });
+    $('#rd-voice').addEventListener('click', () => {
+      if (!rdStory) return;
+      if (!rdVoice) {
+        rdVoice = new Audio();
+        rdVoice.preload = 'auto';
+        rdVoice.onended = () => setVoiceLabel(false);
+      }
+      if (rdVoiceSrc !== rdStory.voice) { rdVoiceSrc = rdStory.voice; rdVoice.src = rdStory.voice; }
+      if (rdVoice.paused) {
+        stop();
+        rdVoice.volume = muted ? 0 : 1;
+        rdVoice.play().catch(() => { toast('ملف الصوت لسه مش موجود'); });
+        setVoiceLabel(true);
+      } else {
+        rdVoice.pause();
+        setVoiceLabel(false);
+      }
+    });
+    $('#rd-save').addEventListener('click', () => {
+      const s = rdStory;
+      if (!s) return;
+      const blob = new Blob([storyText(s)], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hanin-' + s.id + '.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('الحكاية اتحفظت');
+    });
+    $('#rd-share').addEventListener('click', async () => {
+      const s = rdStory;
+      if (!s) return;
+      const text = storyText(s);
+      if (navigator.share) {
+        try { await navigator.share({ title: s.title, text: text }); } catch (e) { /* اتلغت */ }
+        return;
+      }
+      try { await navigator.clipboard.writeText(text); toast('الحكاية اتنسخت'); }
+      catch (e) { toast('مش قادر ينسخ هنا'); }
+    });
+  }
+
+  /* ---------------- حفظ الصور من العارض ---------------- */
+  const lbFav = $('#lb-fav');
+  const lbSave = $('#lb-save');
+  if (lbFav) lbFav.addEventListener('click', () => {
+    const p = HANIN.photos[lbIndex];
+    if (p) toggleFav('photo', p.id, lbFav);
+  });
+  if (lbSave) lbSave.addEventListener('click', () => {
+    const p = HANIN.photos[lbIndex];
+    if (!p) return;
+    const a = document.createElement('a');
+    a.href = p.src;
+    a.download = 'hanin-' + p.id + '.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('الصورة بتنزل في صور الموبايل');
+  });
+
+  /* ---------------- البحث ---------------- */
+  const norm = (s) => String(s == null ? '' : s)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .toLowerCase();
+
+  const SEARCH = (function () {
+    const out = [];
+    HANIN.photos.forEach((p, i) => out.push({
+      k: 'صورة', t: p.title, s: p.text,
+      n: norm(p.title + ' ' + p.era + ' ' + p.text),
+      run: () => { go('photos'); openLB(i); }
+    }));
+    HANIN.stories.forEach((s) => out.push({
+      k: 'حكاية', t: s.title, s: s.dek,
+      n: norm(s.title + ' ' + s.dek + ' ' + s.kindName + ' ' + s.lines.map((l) => l.t).join(' ')),
+      run: () => { openStory(s.id); }
+    }));
+    HANIN.memories.forEach((m) => out.push({
+      k: 'ذكرى', t: m.t.length > 48 ? m.t.slice(0, 48) + '…' : m.t, s: 'ذكرى اليوم',
+      n: norm(m.t),
+      run: () => { go('memory'); }
+    }));
+    HANIN.eras.forEach((e, i) => out.push({
+      k: 'الزمن', t: e.name, s: e.objects.join(' · '),
+      n: norm(e.name + ' ' + e.objects.join(' ') + ' ' + e.lines.join(' ')),
+      run: () => { go('time'); eraIndex = i; renderEra(); }
+    }));
+    HANIN.stations.forEach((st) => out.push({
+      k: 'راديو', t: st.name, s: st.show + ' · ' + st.desc,
+      n: norm(st.name + ' ' + st.show + ' ' + st.desc),
+      run: () => {
+        go('radio');
+        radioStarted = true;
+        dialInput.value = st.freq;
+        setNeedle(st.freq);
+        applyFreq(st.freq);
+      }
+    }));
+    HANIN.sounds.forEach((s) => out.push({
+      k: 'صوت', t: s.name, s: s.note, n: norm(s.name + ' ' + s.note),
+      run: () => { go('sounds'); }
+    }));
+    return out;
+  })();
+
+  const searchSheet = $('#search-sheet');
+  const searchInput = $('#search-input');
+  const searchRes = $('#search-res');
+  let searchHits = [];
+
+  function renderSearch(q) {
+    if (!searchRes) return;
+    const nq = norm(q).trim();
+    if (!nq) {
+      searchHits = [];
+      searchRes.innerHTML = '<p class="sres-empty">اكتبي أي كلمة: كاسيت، ترعة، سطح، راديو، قطر، تيتا…</p>';
+      return;
+    }
+    searchHits = SEARCH.filter((it) => it.n.indexOf(nq) > -1).slice(0, 40);
+    if (!searchHits.length) {
+      searchRes.innerHTML = '<p class="sres-empty">مفيش حاجة بالكلمة دي. جرّبي كلمة أقصر.</p>';
+      return;
+    }
+    searchRes.innerHTML = searchHits.map((it, i) => (
+      '<button class="sres" data-si="' + i + '">' +
+        '<span class="sres-t"><b>' + it.t + '</b><small>' + it.s + '</small></span>' +
+        '<span class="sres-k">' + it.k + '</span>' +
+      '</button>'
+    )).join('');
+    $$('[data-si]', searchRes).forEach((b) => b.addEventListener('click', () => {
+      const it = searchHits[+b.dataset.si];
+      if (it) { closeSearch(); it.run(); }
+    }));
+  }
+
+  function openSearch() {
+    if (!searchSheet) return;
+    searchSheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+    searchInput.value = '';
+    renderSearch('');
+    setTimeout(() => { try { searchInput.focus(); } catch (e) { /* تليفون */ } }, 120);
+  }
+  function closeSearch() {
+    if (!searchSheet) return;
+    searchSheet.hidden = true;
+    document.body.style.overflow = '';
+  }
+  $('#btn-search').addEventListener('click', openSearch);
+  $('#search-close').addEventListener('click', closeSearch);
+  searchSheet.addEventListener('click', (e) => { if (e.target === searchSheet) closeSearch(); });
+  searchInput.addEventListener('input', () => renderSearch(searchInput.value));
+
+  /* ---------------- مساحة الإعلان ---------------- */
+  (function fillAd() {
+    const ad = HANIN.ad;
+    const list = $('#ad-list');
+    if (list) {
+      list.innerHTML = ad.placements.map((p) => (
+        '<div class="ad-card"><span class="ad-n">' + p.n + '</span>' +
+        '<span><b>' + p.t + '</b><span>' + p.d + '</span></span></div>'
+      )).join('');
+    }
+    const num = $('#ad-num');
+    if (num) num.textContent = ar(ad.phone);
+    const call = $('#ad-call');
+    if (call) call.href = 'tel:' + ad.phone;
+    const wa = $('#ad-wa');
+    if (wa) wa.href = ad.whatsapp;
+  })();
+
+  /* ---------------- برنامج الصبح ---------------- */
+  const segLines = $('#segment-lines');
+  const sabahPlay = $('#sabah-play');
+  let segRunning = false;
+
+  function segStep() {
+    if (!segLines) return;
+    segIndex++;
+    if (segIndex >= HANIN.sabah.lines.length) { segIndex = HANIN.sabah.lines.length - 1; return; }
+    const p = document.createElement('p');
+    p.className = 'seg-line is-new';
+    p.textContent = HANIN.sabah.lines[segIndex];
+    $$('.seg-line', segLines).forEach((x) => x.classList.remove('is-new'));
+    segLines.appendChild(p);
+    while (segLines.children.length > 4) segLines.removeChild(segLines.firstElementChild);
+    segLines.scrollTop = segLines.scrollHeight;
+    clearTimeout(segTimer);
+    if (segIndex < HANIN.sabah.lines.length - 1) segTimer = setTimeout(segStep, 5200);
+  }
+
+  function startProgramme() {
+    if (segRunning) return;
+    stop();
+    segRunning = true;
+    if (segLines) segLines.innerHTML = '';
+    segIndex = -1;
+    segBed.volume = muted ? 0 : 0.32;
+    segStatic.volume = muted ? 0 : 0.12;
+    segBed.currentTime = 0; segStatic.currentTime = 0;
+    segBed.play().catch(() => {}); segStatic.play().catch(() => {});
+    segStep();
+    if (sabahPlay) sabahPlay.innerHTML = '<svg><use href="#i-pause"/></svg> وقفي البرنامج';
+  }
+  function stopProgramme() {
+    if (!segRunning) return;
+    segRunning = false;
+    clearTimeout(segTimer);
+    segBed.pause(); segStatic.pause();
+    if (sabahPlay) sabahPlay.innerHTML = '<svg><use href="#i-play"/></svg> شغّلي البرنامج';
+  }
+
+  const segLaunch = $('#btn-segment');
+  if (segLaunch) segLaunch.addEventListener('click', () => { go('sabah'); startProgramme(); });
+  if (sabahPlay) sabahPlay.addEventListener('click', () => { if (segRunning) stopProgramme(); else startProgramme(); });
+  const segNextBtn = $('#seg-next');
+  if (segNextBtn) segNextBtn.addEventListener('click', () => { clearTimeout(segTimer); segStep(); });
+  const segVoiceBtn = $('#seg-voice');
+  probeVoice(HANIN.sabah.voice, (ok) => { if (ok && segVoiceBtn) segVoiceBtn.hidden = false; });
+  if (segVoiceBtn) {
+    segVoiceBtn.addEventListener('click', () => {
+      const v = el(HANIN.sabah.voice);
+      v.loop = false;
+      segBed.pause(); segStatic.pause();
+      v.currentTime = 0;
+      v.volume = muted ? 0 : 1;
+      v.play().catch(() => {});
+      v.onended = () => { if (segRunning) { segBed.play().catch(() => {}); segStatic.play().catch(() => {}); } };
+    });
+  }
+
+  /* ---------------- البث المباشر ---------------- */
+  const liveList = $('#live-list');
+  let liveEl = null, liveId = null;
+
+  function renderLive() {
+    if (!liveList) return;
+    liveList.innerHTML = HANIN.live.map((st) => (
+      '<button class="live-row' + (st.id === liveId ? ' is-on' : '') + '" data-live="' + st.id + '">' +
+        '<span class="live-f num">' + st.freq + '</span>' +
+        '<span class="live-t"><b>' + st.name + '</b><small>' + st.city + ' · ' + st.note + '</small></span>' +
+        '<span class="live-b">' + (st.id === liveId ? '<span class="live-on">على الهوا</span>' : '<svg><use href="#i-play"/></svg>') + '</span>' +
+      '</button>'
+    )).join('');
+    $$('[data-live]', liveList).forEach((b) => b.addEventListener('click', () => toggleLive(b.dataset.live)));
+  }
+
+  function stopLive() {
+    if (liveEl) { try { liveEl.pause(); } catch (e) {} liveEl.onerror = null; liveEl.src = ''; }
+    liveEl = null;
+    liveId = null;
+    renderLive();
+  }
+
+  function toggleLive(id) {
+    if (liveId === id) { stopLive(); return; }
+    const st = HANIN.live.find((x) => x.id === id);
+    if (!st) return;
+    stop();
+    stopProgramme();
+    stopVoice();
+    if (!liveEl) { liveEl = new Audio(); liveEl.preload = 'none'; }
+    liveId = id;
+    renderLive();
+    const fail = () => { toast('البث مش راضي يفتح — جرّبي محطة تانية'); liveId = null; renderLive(); };
+    liveEl.onerror = fail;
+    liveEl.src = st.src;
+    liveEl.volume = muted ? 0 : 0.95;
+    liveEl.play().then(() => toast('على الهوا: ' + st.name)).catch(fail);
+  }
+
+  /* ---------------- الإعدادات ---------------- */
+  const SIZE_KEY = 'hanin.size';
+  function setSize(v) {
+    document.documentElement.setAttribute('data-size', v);
+    LS.set(SIZE_KEY, v);
+    $$('#set-size .seg-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.size === v));
+  }
+  setSize(LS.get(SIZE_KEY, 'm'));
+  $$('#set-size .seg-btn').forEach((b) => b.addEventListener('click', () => setSize(b.dataset.size)));
+
+  const soundSwitch = $('#set-sound');
+  function paintSound() {
+    if (!soundSwitch) return;
+    soundSwitch.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    soundSwitch.classList.toggle('is-on', !muted);
+  }
+  paintSound();
+  if (soundSwitch) {
+    soundSwitch.addEventListener('click', () => {
+      muteBtn.click();
+      paintSound();
+    });
+  }
+
+  const nightSwitch = $('#set-night');
+  if (nightSwitch) nightSwitch.addEventListener('click', () => setNight(LS.get('hanin.night', false) !== true));
+  const calmSwitch = $('#set-calm');
+  if (calmSwitch) calmSwitch.addEventListener('click', () => setCalm(LS.get('hanin.calm', false) !== true));
+
+  const OFFLINE_LIST = (function () {
+    const out = ['index.html', 'manifest.webmanifest', 'assets/css/app.css', 'assets/fonts/fonts.css',
+      'assets/js/data.js', 'assets/js/stories.js', 'assets/js/app.js'];
+    HANIN.photos.forEach((p) => out.push(p.src));
+    ['rain', 'birds', 'countryside', 'train', 'market', 'kettle', 'cassette', 'static',
+      'track-1', 'track-2', 'track-3', 'track-4', 'track-5', 'track-6'].forEach((n) => out.push('assets/audio/' + n + '.mp3'));
+    HANIN.stories.forEach((st) => out.push(st.voice));
+    out.push(HANIN.sabah.voice);
+    return out;
+  })();
+
+  async function downloadAll() {
+    const btn = $('#set-offline');
+    const st = $('#set-offline-state');
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) {
+      toast('افتحي التطبيق من الرابط الأول، وبعدها نزّلي');
+      return;
+    }
+    if (btn) btn.disabled = true;
+    let done = 0, failed = 0;
+    for (let i = 0; i < OFFLINE_LIST.length; i++) {
+      try {
+        const r = await fetch(OFFLINE_LIST[i], { cache: 'reload' });
+        if (r && r.ok) done++; else failed++;
+      } catch (e) { failed++; }
+      if (st) st.textContent = 'بننزّل… ' + ar(Math.round(((done + failed) / OFFLINE_LIST.length) * 100)) + '٪';
+    }
+    if (btn) btn.disabled = false;
+    LS.set('hanin.offline', { at: Date.now(), done: done });
+    if (st) {
+      st.textContent = failed
+        ? 'اتنزّل ' + ar(done) + ' ملف. فيه ' + ar(failed) + ' ملف صوت لسه مش موجود في التطبيق.'
+        : 'اتنزّل ' + ar(done) + ' ملف. التطبيق شغال من غير نت.';
+    }
+    toast('خلصنا التنزيل');
+  }
+  const offBtn = $('#set-offline');
+  if (offBtn) offBtn.addEventListener('click', downloadAll);
+  const offState = $('#set-offline-state');
+  if (offState) {
+    const prev = LS.get('hanin.offline', null);
+    if (prev && prev.at) offState.textContent = 'آخر تنزيل: ' + ar(prev.done) + ' ملف. تقدري تنزّلي تاني.';
+  }
+
+  const resetProg = $('#set-reset-progress');
+  if (resetProg) resetProg.addEventListener('click', () => {
+    Object.keys(prog).forEach((k) => { delete prog[k]; });
+    LS.set('hanin.progress', prog);
+    renderShelf();
+    toast('تقدّم الحكاوي اتصفّر');
+  });
+  const clearFavs = $('#set-clear-favs');
+  if (clearFavs) clearFavs.addEventListener('click', () => {
+    favs = [];
+    LS.set('hanin.favs', favs);
+    renderFav();
+    renderShelf();
+    paintFavBtn($('#rd-fav'), false);
+    toast('المفضلة اتمسحت');
+  });
+  const aboutBtn = $('#set-about');
+  if (aboutBtn) aboutBtn.addEventListener('click', () => {
+    const sh = $('#sheet');
+    if (sh) { sh.hidden = false; document.body.style.overflow = 'hidden'; }
+  });
+
+  /* ---------------- التنقل العام والمحفوظات ---------------- */
+  document.addEventListener('click', (e) => {
+    if (!e.target || !e.target.closest) return;
+    const goBtn = e.target.closest('[data-go]');
+    if (goBtn) { go(goBtn.dataset.go); return; }
+    const del = e.target.closest('[data-fav-del]');
+    if (del) {
+      const parts = del.dataset.favDel.split(':');
+      toggleFav(parts[0], parts[1], null);
+      return;
+    }
+    const open = e.target.closest('[data-fav-open]');
+    if (open) {
+      const parts = open.dataset.favOpen.split(':');
+      if (parts[0] === 'story') openStory(parts[1]);
+      else {
+        const i = HANIN.photos.findIndex((x) => x.id === parts[1]);
+        if (i > -1) { go('photos'); openLB(i); }
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (reader && !reader.hidden) { closeStory(); return; }
+    if (searchSheet && !searchSheet.hidden) closeSearch();
+  });
+
+  renderFav();
+  renderShelf();
+  renderLive();
+  window.__hanin.openStory = openStory;
+  window.__hanin.setNight = setNight;
+  window.__hanin.toggleFav = toggleFav;
+  window.__hanin.search = renderSearch;
+
   /* ------------------------------------------------ روابط الأقسام */
-  const HASH_OK = ['home', 'photos', 'radio', 'sounds', 'tape', 'time', 'memory'];
+  const HASH_OK = ['home', 'photos', 'radio', 'sounds', 'tape', 'time', 'memory', 'stories', 'sabah', 'ad', 'fav', 'settings'];
   const startView = (location.hash || '').replace('#', '');
   if (HASH_OK.indexOf(startView) > -1) go(startView);
   window.addEventListener('hashchange', () => {

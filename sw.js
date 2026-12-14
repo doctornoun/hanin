@@ -1,5 +1,5 @@
 /* «حنين» — تخزين كامل عشان يشتغل من غير نت */
-const VERSION = 'hanin-v2';
+const VERSION = 'hanin-v4';
 const CORE = [
   './',
   'index.html',
@@ -7,6 +7,7 @@ const CORE = [
   'assets/css/app.css',
   'assets/fonts/fonts.css',
   'assets/js/data.js',
+  'assets/js/stories.js',
   'assets/js/app.js',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
@@ -39,7 +40,16 @@ const CORE = [
   'assets/audio/track-3.mp3',
   'assets/audio/track-4.mp3',
   'assets/audio/track-5.mp3',
-  'assets/audio/track-6.mp3'
+  'assets/audio/track-6.mp3',
+  'assets/audio/sabah-voice.mp3',
+  'assets/audio/stories/canal.mp3',
+  'assets/audio/stories/friday.mp3',
+  'assets/audio/stories/tv.mp3',
+  'assets/audio/stories/cassette.mp3',
+  'assets/audio/stories/roof.mp3',
+  'assets/audio/stories/kettle.mp3',
+  'assets/audio/stories/geda-teta.mp3',
+  'assets/audio/stories/school.mp3'
 ];
 
 self.addEventListener('install', (e) => {
