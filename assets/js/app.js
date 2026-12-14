@@ -535,31 +535,35 @@
       const c = document.createElement('canvas');
       c.width = W; c.height = H;
       const x = c.getContext('2d');
-      x.fillStyle = '#f3e5c9';
+      const g = x.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#f4fdf8');
+      g.addColorStop(.45, '#e6f8f0');
+      g.addColorStop(1, '#ddf0fa');
+      x.fillStyle = g;
       x.fillRect(0, 0, W, H);
-      // إطار ذهبي
-      x.strokeStyle = '#b8860b';
+      // إطار زمرّدي + خط ذهبي رفيع
+      x.strokeStyle = '#1fa97a';
       x.lineWidth = 6;
       x.strokeRect(34, 34, W - 68, H - 68);
-      x.strokeStyle = 'rgba(184,134,11,.35)';
+      x.strokeStyle = 'rgba(201,162,39,.55)';
       x.lineWidth = 2;
       x.strokeRect(48, 48, W - 96, H - 96);
 
       // العنوان
       x.direction = 'rtl';
       x.textAlign = 'center';
-      x.fillStyle = '#7f5b09';
+      x.fillStyle = '#0b6b68';
       x.font = '700 62px Amiri, serif';
       x.fillText('حنين', W / 2, 150);
       x.font = '700 24px Cairo, sans-serif';
-      x.fillStyle = 'rgba(91,64,39,.75)';
+      x.fillStyle = 'rgba(45,95,98,.8)';
       x.fillText('صندوق ذكريات', W / 2, 192);
 
       const img = new Image();
       img.onload = () => {
         const pad = 90, iw = W - pad * 2, ih = Math.round(iw * 0.75);
         const iy = 240;
-        x.fillStyle = '#fbf3e1';
+        x.fillStyle = '#ffffff';
         x.fillRect(pad - 12, iy - 12, iw + 24, ih + 24);
         x.save();
         x.beginPath();
@@ -567,12 +571,12 @@
         x.clip();
         x.drawImage(img, pad, iy, iw, ih);
         x.restore();
-        x.strokeStyle = 'rgba(122,88,36,.35)';
+        x.strokeStyle = 'rgba(15,138,134,.25)';
         x.lineWidth = 2;
         x.strokeRect(pad - 12, iy - 12, iw + 24, ih + 24);
 
         // النص
-        x.fillStyle = '#2b1b10';
+        x.fillStyle = '#123a3c';
         x.font = '400 44px Amiri, serif';
         const words = mem.t.split(' ');
         const maxW = W - 200;
@@ -590,14 +594,14 @@
         });
 
         // التذييل
-        x.strokeStyle = 'rgba(122,88,36,.25)';
+        x.strokeStyle = 'rgba(15,138,134,.28)';
         x.lineWidth = 2;
         x.beginPath();
         x.moveTo(140, H - 150);
         x.lineTo(W - 140, H - 150);
         x.stroke();
         x.font = '700 26px Cairo, sans-serif';
-        x.fillStyle = '#7f5b09';
+        x.fillStyle = '#0f7d59';
         x.fillText('ذكرى اليوم · ' + dateTxt, W / 2, H - 96);
 
         c.toBlob((b) => resolve(b), 'image/jpeg', 0.92);

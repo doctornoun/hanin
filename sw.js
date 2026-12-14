@@ -1,5 +1,5 @@
 /* «حنين» — تخزين كامل عشان يشتغل من غير نت */
-const VERSION = 'hanin-v1';
+const VERSION = 'hanin-v2';
 const CORE = [
   './',
   'index.html',
