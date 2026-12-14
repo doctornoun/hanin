@@ -900,7 +900,8 @@
   const rdTimeEl = $('#rd-time');
   const rdDurEl = $('#rd-dur');
   const rdLoadEl = $('#rd-load');
-  let storyAudio = null, storySrc = '';
+  const rdRetryEl = $('#rd-retry');
+  let storyAudio = null, storySrc = '', rdSlowTimer = null;
 
   function fmtDur(sec) {
     if (!isFinite(sec) || sec < 0) sec = 0;
@@ -916,11 +917,19 @@
       rdPlayBtn.setAttribute('aria-label', playing ? 'وقف الصوت' : 'تشغيل الصوت');
     }
   }
+  function rdLoading(on) {
+    if (rdLoadEl) {
+      rdLoadEl.textContent = 'بيحمّل الحكاية…';
+      rdLoadEl.hidden = !on;
+    }
+    if (!on && rdSlowTimer) { clearTimeout(rdSlowTimer); rdSlowTimer = null; }
+  }
   function rdReset() {
     if (rdSeekFill) rdSeekFill.style.width = '0%';
     if (rdTimeEl) rdTimeEl.textContent = '٠:٠٠';
     if (rdDurEl) rdDurEl.textContent = '٠:٠٠';
-    if (rdLoadEl) rdLoadEl.hidden = true;
+    rdLoading(false);
+    if (rdRetryEl) rdRetryEl.hidden = true;
     rdPaint(false);
   }
   function rdStop() {
@@ -940,16 +949,18 @@
     a.addEventListener('loadedmetadata', () => {
       if (rdDurEl) rdDurEl.textContent = fmtDur(a.duration);
     });
-    a.addEventListener('waiting', () => { if (rdLoadEl) rdLoadEl.hidden = false; });
+    a.addEventListener('waiting', () => { rdLoading(true); });
     a.addEventListener('playing', () => {
-      if (rdLoadEl) rdLoadEl.hidden = true;
+      rdLoading(false);
+      if (rdRetryEl) rdRetryEl.hidden = true;
       rdPaint(true);
     });
     a.addEventListener('pause', () => rdPaint(false));
     a.addEventListener('ended', () => { rdReset(); });
     a.addEventListener('error', () => {
-      if (rdLoadEl) rdLoadEl.hidden = true;
+      rdLoading(false);
       rdPaint(false);
+      if (rdRetryEl) rdRetryEl.hidden = false;
       toast('ملف الصوت مش موجود');
     });
     storyAudio = a;
@@ -967,20 +978,28 @@
     if (!a.paused) { a.pause(); return; }
     stop();
     stopLive();
-    if (rdLoadEl) rdLoadEl.hidden = false;
+    if (rdRetryEl) rdRetryEl.hidden = true;
+    rdLoading(true);
+    if (rdSlowTimer) clearTimeout(rdSlowTimer);
+    rdSlowTimer = setTimeout(() => {
+      if (a.paused || a.readyState < 3) {
+        rdLoading(false);
+        if (rdRetryEl) rdRetryEl.hidden = false;
+      }
+    }, 12000);
     a.volume = muted ? 0 : 1;
     const pr = a.play();
     if (pr && pr.then) {
-      pr.then(() => { if (rdLoadEl) rdLoadEl.hidden = true; rdPaint(true); })
-        .catch(() => { if (rdLoadEl) rdLoadEl.hidden = true; });
+      pr.then(() => { rdLoading(false); rdPaint(true); })
+        .catch(() => { rdLoading(false); if (rdRetryEl) rdRetryEl.hidden = false; });
     }
   }
   function rdSeekTo(ev) {
     if (!storyAudio || !rdSeek) return;
     const r = rdSeek.getBoundingClientRect();
     if (!r.width) return;
-    let x = ev && typeof ev.offsetX === 'number' ? ev.offsetX : null;
-    if (x === null || x <= 0) x = ev && typeof ev.clientX === 'number' ? ev.clientX - r.left : 0;
+    const cx = ev && typeof ev.clientX === 'number' ? ev.clientX : null;
+    let x = cx === null ? 0 : cx - r.left;
     const frac = Math.min(1, Math.max(0, x / r.width));
     const fromRight = 1 - frac;
     const d = storyAudio.duration;
@@ -998,6 +1017,12 @@
       if (r && !r.hidden && Date.now() > resumeLock) r.hidden = true;
     }, { passive: true });
     if (rdPlayBtn) rdPlayBtn.addEventListener('click', rdToggle);
+    if (rdRetryEl) rdRetryEl.addEventListener('click', () => {
+      rdRetryEl.hidden = true;
+      const a = rdEnsure();
+      if (a) { try { a.load(); } catch (e) { /* تجاهل */ } }
+      rdToggle();
+    });
     if (rdSeek) {
       rdSeek.addEventListener('click', (e) => rdSeekTo(e));
       rdSeek.addEventListener('touchstart', (e) => {

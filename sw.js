@@ -1,5 +1,5 @@
 /* «حنين» — تخزين كامل عشان يشتغل من غير نت */
-const VERSION = 'hanin-v5';
+const VERSION = 'hanin-v7';
 const CORE = [
   './',
   'index.html',
@@ -40,16 +40,7 @@ const CORE = [
   'assets/audio/track-3.mp3',
   'assets/audio/track-4.mp3',
   'assets/audio/track-5.mp3',
-  'assets/audio/track-6.mp3',
-  'assets/audio/sabah-voice.mp3',
-  'assets/audio/stories/canal.mp3',
-  'assets/audio/stories/friday.mp3',
-  'assets/audio/stories/tv.mp3',
-  'assets/audio/stories/cassette.mp3',
-  'assets/audio/stories/roof.mp3',
-  'assets/audio/stories/kettle.mp3',
-  'assets/audio/stories/geda-teta.mp3',
-  'assets/audio/stories/school.mp3'
+  'assets/audio/track-6.mp3'
 ];
 
 self.addEventListener('install', (e) => {
@@ -78,6 +69,9 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+/* صوت الحكاوي و«صباح الخير» مش في الـ precache عن قصد:
+   بيتخزّن أول مرة يتشغّل بس، عشان أول فتح مايتخنقش بتحميل ١٥ ميجا.
+   أي طلب ناجح للصوت بيتخزّن هنا، وبعد كده بيتقدّم من الكاش. */
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -92,15 +86,26 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  const isAudio = /\/assets\/audio\//.test(url.pathname);
+
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
     const hit = await c.match(req, { ignoreSearch: true });
     if (hit) return hit;
     try {
       const res = await fetch(req);
-      if (res && res.ok && res.type === 'basic') c.put(req, res.clone());
+      if (res && res.status === 200 && res.type === 'basic') {
+        c.put(req, res.clone()).catch(() => {});
+      } else if (isAudio) {
+        /* المتصفح بيطلب الصوت بـ Range فبيرجع 206، والكاش مايقدرش يخزّن 206.
+           بنخزّن نسخة كاملة في الخلفية عشان المرة الجاية تشتغل من غير نت
+           وتقدر تتقدّم وتتأخّر في الشريط. */
+        c.add(new Request(url.origin + url.pathname, { cache: 'reload' })).catch(() => {});
+      }
       return res;
     } catch (err) {
+      const fallback = await c.match(req, { ignoreSearch: true });
+      if (fallback) return fallback;
       return new Response('', { status: 504, statusText: 'offline' });
     }
   })());
